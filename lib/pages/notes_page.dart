@@ -1,5 +1,3 @@
-// pages/notes_page.dart
-
 import 'package:crud_local_db/models/note.dart';
 import 'package:crud_local_db/models/note_database.dart';
 import 'package:flutter/material.dart';
@@ -91,35 +89,71 @@ class _NotesPageState extends State<NotesPage> {
     List<Note> currentNotes = noteDatabase.currentNotes;
 
     return Scaffold(
-        appBar: AppBar(title: const Text('Notes')),
-        floatingActionButton: FloatingActionButton(
-          onPressed: createNote,
-          child: const Icon(Icons.add),
-        ),
-        body: ListView.builder(
-          itemCount: currentNotes.length,
+      appBar: AppBar(title: const Text('Notes')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: createNote,
+        child: const Icon(Icons.add),
+      ),
+      body: Padding(padding: const EdgeInsets.all(12.0),
+        child:GridView.builder(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 4/5
+          ), itemCount: currentNotes.length, 
           itemBuilder: (context, index) {
-            // get individual note
             final note = currentNotes[index];
 
-            // list tile UI
-            return ListTile(
-              title: Text(note.text),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // edit button
-                  IconButton(
-                      onPressed: () => updateNote(note),
-                      icon: const Icon(Icons.edit)),
-                  // delete button
-                  IconButton(
-                      onPressed: () => deleteNote(note.id),
-                      icon: const Icon(Icons.delete))
-                ],
+            final colors = [
+              Colors.red[200],
+              Colors.green[200],
+              Colors.blue[200],
+              Colors.pink[200],
+              Colors.yellow[200],
+              Colors.purple[200],
+              Colors.orange[200],
+            ];
+
+            final color = colors[index % colors.length];
+
+            return Card(
+              color: color,
+              elevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Padding(padding: EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Text(
+                          note.text,
+                          style: const TextStyle(fontSize: 16),
+                        ),
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        IconButton(
+                          onPressed: () => updateNote(note),
+                          icon: const Icon(Icons.edit)),
+                        IconButton(
+                          onPressed: () => deleteNote(note.id),
+                          icon: const Icon(Icons.delete)
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             );
           },
-        ));
+        )
+      )
+    );
   }
 }
